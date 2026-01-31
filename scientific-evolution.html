@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Scientific Evolution</title>
+  <meta name="theme-color" content="#0b1220"/>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#111a2e; --card2:#0f172a; --line:rgba(255,255,255,.10);
+      --text:#e5e7eb; --muted:#a6b0c3; --ok:#22c55e; --warn:#fbbf24; --bad:#ef4444; --blue:#60a5fa;
+      --r:16px; --shadow:0 12px 40px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(1200px 600px at 20% -10%, rgba(96,165,250,.25), transparent 60%),
+                  radial-gradient(900px 500px at 90% 0%, rgba(34,197,94,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{padding:18px 16px 10px; max-width:1100px; margin:0 auto;}
+    .brand{display:flex; align-items:flex-end; gap:10px;}
+    .logo{width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg, rgba(96,165,250,.9), rgba(34,197,94,.8));
+      box-shadow:0 10px 30px rgba(0,0,0,.35);}
+    h1{margin:0; font-size:20px; letter-spacing:.2px}
+    .subtitle{margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.35}
+    main{max-width:1100px; margin:0 auto; padding:10px 16px 34px;}
+    .grid{display:grid; gap:12px; grid-template-columns: 1fr;}
+    @media(min-width:980px){ .grid{grid-template-columns: 360px 1fr;} }
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden;}
+    .card .hd{padding:14px 14px 10px; border-bottom:1px solid var(--line); background:rgba(255,255,255,.02)}
+    .card .bd{padding:14px}
+    .row{display:grid; gap:10px; grid-template-columns:1fr;}
+    @media(min-width:540px){ .row.two{grid-template-columns:1fr 1fr;} .row.three{grid-template-columns:1fr 1fr 1fr;} }
+    label{font-size:12px; color:var(--muted); display:block; margin:0 0 6px}
+    input, select, textarea{
+      width:100%; padding:10px 11px; border-radius:12px; border:1px solid var(--line);
+      background:rgba(15,23,42,.55); color:var(--text);
+      outline:none;
+    }
+    textarea{min-height:92px; resize:vertical;}
+    button{
+      appearance:none; border:1px solid var(--line); background:rgba(255,255,255,.06);
+      color:var(--text); border-radius:12px; padding:10px 12px; cursor:pointer;
+    }
+    button.primary{background:rgba(96,165,250,.22); border-color:rgba(96,165,250,.35);}
+    button.good{background:rgba(34,197,94,.18); border-color:rgba(34,197,94,.35);}
+    button.danger{background:rgba(239,68,68,.18); border-color:rgba(239,68,68,.35);}
+    button:disabled{opacity:.55; cursor:not-allowed}
+    .pill{display:inline-flex; align-items:center; gap:8px; padding:7px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted); font-size:12px;}
+    .tabs{display:flex; gap:8px; flex-wrap:wrap;}
+    .tab{padding:8px 10px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.03); cursor:pointer; font-size:12px; color:var(--muted)}
+    .tab.active{background:rgba(96,165,250,.18); border-color:rgba(96,165,250,.35); color:var(--text)}
+    .kpi{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+    @media(min-width:540px){ .kpi{grid-template-columns: repeat(4, 1fr);} }
+    .k{padding:12px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.03);}
+    .k .t{font-size:12px; color:var(--muted)}
+    .k .v{font-size:18px; margin-top:6px}
+    .progress{height:10px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.03); overflow:hidden;}
+    .bar{height:100%; width:0%; background:linear-gradient(90deg, rgba(96,165,250,.95), rgba(34,197,94,.9));}
+    .hint{font-size:12px; color:var(--muted); line-height:1.35}
+    .list{display:flex; flex-direction:column; gap:10px;}
+    .task{border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.03); padding:12px}
+    .tasktop{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+    .task h3{margin:0; font-size:14px}
+    .meta{margin-top:6px; display:flex; gap:8px; flex-wrap:wrap}
+    .tag{font-size:11px; padding:4px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted)}
+    .tag.ok{border-color:rgba(34,197,94,.35); color:rgba(34,197,94,.95)}
+    .tag.warn{border-color:rgba(251,191,36,.35); color:rgba(251,191,36,.95)}
+    .tag.bad{border-color:rgba(239,68,68,.35); color:rgba(239,68,68,.95)}
+    .actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+    .small{font-size:12px}
+    .split{display:flex; gap:10px; flex-wrap:wrap}
+    .split > *{flex:1 1 200px}
+    .table{width:100%; border-collapse:collapse; overflow:hidden; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.02)}
+    .table th,.table td{padding:10px; border-bottom:1px solid var(--line); font-size:12px; text-align:left; vertical-align:top}
+    .table th{color:var(--muted); font-weight:600; background:rgba(255,255,255,.03)}
+    .table tr:last-child td{border-bottom:0}
+    .right{display:flex; justify-content:flex-end}
+    .foot{margin-top:14px; color:var(--muted); font-size:11px}
+    .hidden{display:none !important;}
+    a{color:var(--blue); text-decoration:none}
+    a:hover{text-decoration:underline}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"></div>
+    <div>
+      <h1>Scientific Evolution</h1>
+      <div class="subtitle">
+        Minimal project tracking for research teams. Offline-first. One file. JSON in/out.<br/>
+        Designed for: Francien, Ivanka, Niels, Lisa (and future cohorts).
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="card">
+    <div class="hd">
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-tab="student">Student</div>
+        <div class="tab" data-tab="supervisor">Supervisor</div>
+        <div class="tab" data-tab="templates">Templates</div>
+        <div class="tab" data-tab="help">How it works</div>
+      </div>
+    </div>
+    <div class="bd">
+      <!-- Student -->
+      <div id="tab-student">
+        <div class="row two">
+          <div>
+            <label>Student</label>
+            <select id="studentSelect"></select>
+          </div>
+          <div>
+            <label>Project template</label>
+            <select id="templateSelect"></select>
+          </div>
+        </div>
+
+        <div class="row two" style="margin-top:10px">
+          <div>
+            <label>Start date</label>
+            <input type="date" id="startDate"/>
+          </div>
+          <div>
+            <label>End date</label>
+            <input type="date" id="endDate"/>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="btnLoadTemplate">Load template</button>
+          <button id="btnSaveLocal">Save locally</button>
+          <button class="good" id="btnExport">Export JSON</button>
+          <button id="btnImportOne">Import JSON</button>
+          <input type="file" id="fileImportOne" accept=".json,application/json" class="hidden"/>
+          <button class="danger" id="btnResetStudent">Reset (this student)</button>
+        </div>
+
+        <div class="hint" style="margin-top:10px">
+          Student rule: update tasks, add evidence links, export JSON every 2-3 days (or whenever you finish something).
+        </div>
+      </div>
+
+      <!-- Supervisor -->
+      <div id="tab-supervisor" class="hidden">
+        <div class="actions">
+          <button class="primary" id="btnImportMany">Import multiple JSON files</button>
+          <input type="file" id="fileImportMany" accept=".json,application/json" multiple class="hidden"/>
+          <button id="btnClearDash">Clear dashboard</button>
+          <button class="good" id="btnExportDash">Export consolidated JSON</button>
+        </div>
+        <div class="hint" style="margin-top:10px">
+          Supervisor rule: import the students' JSON snapshots and monitor progress, overdue tasks, and next actions.
+        </div>
+      </div>
+
+      <!-- Templates -->
+      <div id="tab-templates" class="hidden">
+        <div class="hint">
+          Templates are starting points. Duplicate and edit them for new cohorts without changing code.
+        </div>
+        <div class="actions" style="margin-top:10px">
+          <button class="primary" id="btnDuplicateTemplate">Duplicate selected template</button>
+          <button id="btnDeleteTemplate" class="danger">Delete selected template</button>
+        </div>
+        <div style="margin-top:12px">
+          <label>Template editor (JSON)</label>
+          <textarea id="templateEditor" spellcheck="false"></textarea>
+          <div class="actions">
+            <button class="good" id="btnSaveTemplate">Save template</button>
+            <button id="btnRevertTemplate">Revert editor</button>
+          </div>
+          <div class="foot">
+            Tip: keep it simple. Each task has: id, title, due, status (todo/doing/done), notes, evidence (URL).
+          </div>
+        </div>
+      </div>
+
+      <!-- Help -->
+      <div id="tab-help" class="hidden">
+        <div class="hint">
+          <b>What this is:</b> a tiny, transparent tracker for scientific work. No accounts, no server, no confusion.<br/><br/>
+          <b>Students:</b> open the same file on your device, load your project template, update tasks, then export JSON and send it to the supervisor.<br/>
+          <b>Supervisor:</b> import multiple JSON files into the dashboard and track progress. Export consolidated JSON for archiving.<br/><br/>
+          <b>Why JSON?</b> It is portable, auditable, and works offline. Each snapshot is a timestamped record of progress.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="hd">
+      <div class="split">
+        <div class="pill" id="modePill">Mode: Student</div>
+        <div class="pill" id="nowPill"></div>
+      </div>
+    </div>
+    <div class="bd">
+      <div class="kpi" id="kpi"></div>
+
+      <div style="margin-top:12px">
+        <div class="progress"><div class="bar" id="bar"></div></div>
+      </div>
+
+      <div class="row two" style="margin-top:12px">
+        <div>
+          <label>Quick filter</label>
+          <select id="filterStatus">
+            <option value="all">All</option>
+            <option value="todo">To do</option>
+            <option value="doing">In progress</option>
+            <option value="done">Done</option>
+            <option value="overdue">Overdue</option>
+          </select>
+        </div>
+        <div>
+          <label>Search</label>
+          <input id="searchBox" placeholder="Type to search tasks..."/>
+        </div>
+      </div>
+
+      <div id="studentBoard">
+        <div class="actions" style="margin-top:12px">
+          <button id="btnAddTask">Add task</button>
+          <button id="btnSort">Sort by due date</button>
+        </div>
+        <div class="list" id="taskList" style="margin-top:12px"></div>
+      </div>
+
+      <div id="supervisorBoard" class="hidden" style="margin-top:12px">
+        <table class="table" id="dashTable"></table>
+        <div class="foot">
+          Dashboard shows last snapshot imported per student (by timestamp inside their JSON).
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* =========================
+   Scientific Evolution
+   Offline-first / JSON in-out
+   ========================= */
+
+const $ = (q)=>document.querySelector(q);
+const $$ = (q)=>Array.from(document.querySelectorAll(q));
+const fmt = (d)=> new Date(d).toISOString().slice(0,10);
+const todayISO = ()=> fmt(new Date());
+const uid = ()=> Math.random().toString(16).slice(2)+Date.now().toString(16);
+
+const DEFAULT_STUDENTS = ["Francien","Ivanka","Niels","Lisa"];
+const STATUS_LABEL = {todo:"To do", doing:"In progress", done:"Done"};
+
+function computeOverdue(task){
+  if(!task.due) return false;
+  if(task.status==="done") return false;
+  const due = new Date(task.due);
+  const now = new Date();
+  due.setHours(23,59,59,999);
+  return due < now;
+}
+
+function deepCopy(x){ return JSON.parse(JSON.stringify(x)); }
+
+/* ---- Templates ---- */
+const BUILTIN_TEMPLATES = [
+  {
+    id:"tpl_francien",
+    name:"Francien - Land use, hemerobia, GHG & aquatic biodiversity",
+    description:"Bibliometrics + VOSviewer + field-ready plan (Feb 2026).",
+    tasks:[
+      // WP0
+      {id:uid(), title:"Install VOSviewer and confirm Scopus/WoS access", due:"2026-02-04", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Create project folders (/01_literature ... /05_outputs)", due:"2026-02-04", status:"todo", notes:"", evidence:""},
+      // WP1 (4-9)
+      {id:uid(), title:"Finalize 1-sentence research question + H1-H2", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Build Scopus + WoS search strings and export bibliographic files", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Write 1-page state-of-the-art memo (known/unknown/gap)", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      // WP2 (10-12)
+      {id:uid(), title:"VOSviewer map: keyword co-occurrence (PNG) + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"VOSviewer map: co-authorship (authors or countries) + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"VOSviewer map: temporal overlay + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      // WP3 (13-22)
+      {id:uid(), title:"Define 2 research gaps supported by maps", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Refine scope boundaries (what you will NOT do)", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Draft field-ready variable table (responses/predictors/units)", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Define buffer sizes + hemerobia scoring logic (draft)", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Draft gas measurement protocol (replicates, timing, method)", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Prepare 1-slide summary (question, hypotheses, methods, Taiama collection)", due:"2026-02-23", status:"todo", notes:"", evidence:""},
+      // Field prep
+      {id:uid(), title:"Confirm field role + equipment checklist for gases & metadata", due:"2026-02-25", status:"todo", notes:"", evidence:""},
+    ]
+  },
+  {
+    id:"tpl_ivanka",
+    name:"Ivanka - Fish on floating forests (macrophytes + phytoplankton)",
+    description:"Bibliometrics + VOSviewer + sampling standardization (Feb 2026).",
+    tasks:[
+      {id:uid(), title:"Install VOSviewer and confirm Scopus/WoS access", due:"2026-02-04", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Create project folders (/01_literature ... /05_outputs)", due:"2026-02-04", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Finalize 1-sentence research question + H1-H2", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Build Scopus + WoS search strings and export bibliographic files", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Write 1-page state-of-the-art memo (known/unknown/gap)", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"VOSviewer map: keyword co-occurrence (PNG) + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"VOSviewer map: co-authorship (authors or countries) + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"VOSviewer map: temporal overlay + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Define 2 research gaps supported by maps", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Standardize macrophyte-bed fish sampling effort (protocol notes)", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Define phytoplankton resolution and counting approach (major groups)", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Define minimal environmental variable set (always collected)", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Prepare 1-slide summary (question, hypotheses, methods, Taiama collection)", due:"2026-02-23", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Confirm field role + equipment checklist (nets, bottles, labels, metadata)", due:"2026-02-25", status:"todo", notes:"", evidence:""},
+    ]
+  },
+  {
+    id:"tpl_niels",
+    name:"Niels - Mercury along the Pantanal trophic network",
+    description:"Bibliometrics + feasible sampling matrix + analysis workflow (Feb 2026).",
+    tasks:[
+      {id:uid(), title:"Install VOSviewer and confirm Scopus/WoS access", due:"2026-02-04", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Create project folders (/01_literature ... /05_outputs)", due:"2026-02-04", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Finalize 1-sentence research question + H1-H2", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Build Scopus + WoS search strings and export bibliographic files", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Write 1-page state-of-the-art memo (known/unknown/gap)", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"VOSviewer map: keyword co-occurrence (PNG) + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"VOSviewer map: co-authorship (authors or countries) + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"VOSviewer map: temporal overlay + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Define 2 research gaps supported by maps", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Draft feasible sampling matrix (trophic levels x samples) for Taiama", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"List permits/ethics needs for any bird-related material OR define alternative plan", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Build analysis workflow (means±SD, BMF, ANOVA/regression)", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Prepare 1-slide summary (question, hypotheses, methods, Taiama collection)", due:"2026-02-23", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Confirm field role + sample labeling/chain-of-custody plan", due:"2026-02-25", status:"todo", notes:"", evidence:""},
+    ]
+  },
+  {
+    id:"tpl_lisa",
+    name:"Lisa - Decoada mesocosms and mercury transfer experiment",
+    description:"Bibliometrics + experiment blueprint; start after Taiama (Feb 2026).",
+    tasks:[
+      {id:uid(), title:"Install VOSviewer and confirm Scopus/WoS access", due:"2026-02-04", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Create project folders (/01_literature ... /05_outputs)", due:"2026-02-04", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Finalize 1-sentence research question + H1-H2", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Build Scopus + WoS search strings and export bibliographic files", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Write 1-page state-of-the-art memo (known/unknown/gap)", due:"2026-02-09", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"VOSviewer map: keyword co-occurrence (PNG) + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"VOSviewer map: co-authorship (authors or countries) + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"VOSviewer map: temporal overlay + 1 paragraph", due:"2026-02-12", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Define 2 research gaps supported by maps", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Draft mesocosm timeline (5-6 weeks) starting after Taiama", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Define 4-level dosing logic (control/low/medium/high) + monitoring schedule", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Prepare minimal dataset template (DO, temp, turbidity, plankton, fish growth)", due:"2026-02-22", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Prepare 1-slide summary (question, hypotheses, methods, Taiama + experiment needs)", due:"2026-02-23", status:"todo", notes:"", evidence:""},
+      {id:uid(), title:"Draft shopping list + tank layout diagram (simple)", due:"2026-02-25", status:"todo", notes:"", evidence:""},
+    ]
+  }
+];
+
+function loadStoredTemplates(){
+  const raw = localStorage.getItem("se_templates_v1");
+  if(!raw) return deepCopy(BUILTIN_TEMPLATES);
+  try{
+    const t = JSON.parse(raw);
+    if(Array.isArray(t) && t.length) return t;
+  }catch(e){}
+  return deepCopy(BUILTIN_TEMPLATES);
+}
+function saveStoredTemplates(tpls){
+  localStorage.setItem("se_templates_v1", JSON.stringify(tpls));
+}
+
+let templates = loadStoredTemplates();
+
+/* ---- State ---- */
+let mode = "student"; // student | supervisor
+let studentName = DEFAULT_STUDENTS[0];
+let currentTemplateId = templates[0]?.id;
+let studentState = {}; // per student
+let dashboard = {}; // imported snapshots by student
+
+function blankStudent(){
+  return {
+    schema:"scientific-evolution@1",
+    updatedAt:new Date().toISOString(),
+    student:studentName,
+    project:{ name:"", templateId:"", start:"", end:"" },
+    tasks:[]
+  };
+}
+
+function loadStudentFromLocal(name){
+  const raw = localStorage.getItem("se_student_"+name);
+  if(!raw) return null;
+  try{ return JSON.parse(raw); }catch(e){ return null; }
+}
+function saveStudentToLocal(state){
+  state.updatedAt = new Date().toISOString();
+  localStorage.setItem("se_student_"+state.student, JSON.stringify(state));
+}
+
+/* ---- UI init ---- */
+function populateSelects(){
+  // students
+  const sel = $("#studentSelect");
+  sel.innerHTML = "";
+  DEFAULT_STUDENTS.forEach(n=>{
+    const opt=document.createElement("option");
+    opt.value=n; opt.textContent=n;
+    sel.appendChild(opt);
+  });
+  sel.value = studentName;
+
+  // templates
+  const tsel = $("#templateSelect");
+  tsel.innerHTML="";
+  templates.forEach(t=>{
+    const opt=document.createElement("option");
+    opt.value=t.id; opt.textContent=t.name;
+    tsel.appendChild(opt);
+  });
+  if(!currentTemplateId) currentTemplateId = templates[0]?.id;
+  tsel.value=currentTemplateId;
+
+  // template editor sync
+  syncTemplateEditor();
+}
+
+function syncTemplateEditor(){
+  const tpl = templates.find(t=>t.id===currentTemplateId) || templates[0];
+  if(!tpl) return;
+  $("#templateEditor").value = JSON.stringify(tpl, null, 2);
+}
+
+function setNowPill(){
+  $("#nowPill").textContent = "Today: " + todayISO();
+}
+
+/* ---- KPIs ---- */
+function computeKPIs(state){
+  const tasks = state.tasks || [];
+  const total = tasks.length;
+  const done = tasks.filter(t=>t.status==="done").length;
+  const doing = tasks.filter(t=>t.status==="doing").length;
+  const todo = tasks.filter(t=>t.status==="todo").length;
+  const overdue = tasks.filter(t=>computeOverdue(t)).length;
+  const pct = total ? Math.round(100*done/total) : 0;
+  return {total, done, doing, todo, overdue, pct};
+}
+
+function renderKPIs(state){
+  const k = computeKPIs(state);
+  const box = $("#kpi");
+  box.innerHTML = "";
+  const items = [
+    ["Tasks", k.total],
+    ["Done", k.done],
+    ["Overdue", k.overdue],
+    ["Progress", k.pct+"%"],
+  ];
+  items.forEach(([t,v],i)=>{
+    const d=document.createElement("div");
+    d.className="k";
+    d.innerHTML = `<div class="t">${t}</div><div class="v">${v}</div>`;
+    box.appendChild(d);
+  });
+  $("#bar").style.width = k.pct + "%";
+}
+
+/* ---- Task rendering ---- */
+function statusTag(task){
+  if(task.status==="done") return `<span class="tag ok">Done</span>`;
+  if(computeOverdue(task)) return `<span class="tag bad">Overdue</span>`;
+  if(task.status==="doing") return `<span class="tag warn">In progress</span>`;
+  return `<span class="tag">To do</span>`;
+}
+
+function renderTasks(state){
+  const list = $("#taskList");
+  list.innerHTML = "";
+
+  let tasks = (state.tasks||[]).slice();
+
+  // filters
+  const f = $("#filterStatus").value;
+  const q = $("#searchBox").value.trim().toLowerCase();
+
+  tasks = tasks.filter(t=>{
+    if(f==="todo" && t.status!=="todo") return false;
+    if(f==="doing" && t.status!=="doing") return false;
+    if(f==="done" && t.status!=="done") return false;
+    if(f==="overdue" && !computeOverdue(t)) return false;
+    if(q){
+      const blob = (t.title+" "+(t.notes||"")+" "+(t.evidence||"")).toLowerCase();
+      if(!blob.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if(!tasks.length){
+    const empty=document.createElement("div");
+    empty.className="hint";
+    empty.textContent="No tasks to show (change filters or add a task).";
+    list.appendChild(empty);
+    return;
+  }
+
+  tasks.forEach(task=>{
+    const el=document.createElement("div");
+    el.className="task";
+    el.innerHTML = `
+      <div class="tasktop">
+        <div>
+          <h3>${escapeHtml(task.title||"Untitled task")}</h3>
+          <div class="meta">
+            ${task.due ? `<span class="tag">Due: ${task.due}</span>` : `<span class="tag">No due date</span>`}
+            ${statusTag(task)}
+            ${task.evidence ? `<span class="tag"><a href="${escapeAttr(task.evidence)}" target="_blank" rel="noopener">Evidence</a></span>` : ``}
+          </div>
+        </div>
+        <div class="right">
+          <select data-act="status" data-id="${task.id}" class="small">
+            <option value="todo" ${task.status==="todo"?"selected":""}>To do</option>
+            <option value="doing" ${task.status==="doing"?"selected":""}>In progress</option>
+            <option value="done" ${task.status==="done"?"selected":""}>Done</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row two" style="margin-top:10px">
+        <div>
+          <label>Notes</label>
+          <textarea data-act="notes" data-id="${task.id}" placeholder="What did you do? What is the next step?">${escapeHtml(task.notes||"")}</textarea>
+        </div>
+        <div>
+          <label>Evidence link (URL)</label>
+          <input data-act="evidence" data-id="${task.id}" value="${escapeAttr(task.evidence||"")}" placeholder="https://... (paper, folder, map, figure)"/>
+          <div style="margin-top:10px" class="row two">
+            <div>
+              <label>Due date</label>
+              <input type="date" data-act="due" data-id="${task.id}" value="${escapeAttr(task.due||"")}"/>
+            </div>
+            <div class="right" style="align-items:end">
+              <button data-act="delete" data-id="${task.id}" class="danger">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    list.appendChild(el);
+  });
+
+  // attach listeners (delegation)
+  list.querySelectorAll("[data-act]").forEach(node=>{
+    const act=node.getAttribute("data-act");
+    const id=node.getAttribute("data-id");
+    node.addEventListener("change", ()=> handleTaskEdit(act,id,node.value));
+    if(act==="notes"){
+      node.addEventListener("input", ()=> handleTaskEdit(act,id,node.value));
+    }
+    if(act==="delete"){
+      node.addEventListener("click", ()=> deleteTask(id));
+    }
+  });
+}
+
+function handleTaskEdit(act,id,val){
+  const st = studentState[studentName] || blankStudent();
+  const t = st.tasks.find(x=>x.id===id);
+  if(!t) return;
+  if(act==="status") t.status=val;
+  if(act==="notes") t.notes=val;
+  if(act==="evidence") t.evidence=val;
+  if(act==="due") t.due=val;
+  studentState[studentName]=st;
+  saveStudentToLocal(st);
+  renderAll();
+}
+
+function deleteTask(id){
+  const st = studentState[studentName] || blankStudent();
+  st.tasks = (st.tasks||[]).filter(t=>t.id!==id);
+  studentState[studentName]=st;
+  saveStudentToLocal(st);
+  renderAll();
+}
+
+function addTask(){
+  const st = studentState[studentName] || blankStudent();
+  st.tasks.push({id:uid(), title:"New task", due:"", status:"todo", notes:"", evidence:""});
+  studentState[studentName]=st;
+  saveStudentToLocal(st);
+  renderAll();
+}
+
+function sortTasksByDue(){
+  const st = studentState[studentName] || blankStudent();
+  st.tasks.sort((a,b)=>{
+    const da=a.due||"9999-12-31";
+    const db=b.due||"9999-12-31";
+    return da.localeCompare(db);
+  });
+  studentState[studentName]=st;
+  saveStudentToLocal(st);
+  renderAll();
+}
+
+/* ---- Dashboard ---- */
+function renderDashboard(){
+  const table = $("#dashTable");
+  const rows = Object.values(dashboard);
+  rows.sort((a,b)=> (a.student||"").localeCompare(b.student||""));
+
+  const head = `
+    <tr>
+      <th>Student</th>
+      <th>Project</th>
+      <th>Progress</th>
+      <th>Overdue</th>
+      <th>Next due</th>
+      <th>Last update</th>
+    </tr>`;
+  const body = rows.map(s=>{
+    const k = computeKPIs(s);
+    const next = nextDueTask(s);
+    return `
+      <tr>
+        <td><b>${escapeHtml(s.student||"")}</b></td>
+        <td>${escapeHtml((s.project&&s.project.name)||"")}</td>
+        <td>${k.pct}% (${k.done}/${k.total})</td>
+        <td>${k.overdue}</td>
+        <td>${next ? escapeHtml(next.due+" - "+next.title) : "—"}</td>
+        <td>${escapeHtml((s.updatedAt||"").slice(0,19).replace("T"," "))}</td>
+      </tr>`;
+  }).join("");
+
+  table.innerHTML = head + body;
+
+  // KPI panel: show combined
+  const allTasks = rows.flatMap(r=>r.tasks||[]);
+  const total = allTasks.length;
+  const done = allTasks.filter(t=>t.status==="done").length;
+  const overdue = allTasks.filter(t=>computeOverdue(t)).length;
+  const pct = total ? Math.round(100*done/total) : 0;
+  const fake = {tasks: allTasks};
+  renderKPIs(fake);
+  $("#bar").style.width = pct + "%";
+}
+
+function nextDueTask(state){
+  const tasks = (state.tasks||[])
+    .filter(t=>t.status!=="done" && t.due)
+    .sort((a,b)=> a.due.localeCompare(b.due));
+  return tasks[0] || null;
+}
+
+/* ---- Mode rendering ---- */
+function renderAll(){
+  setNowPill();
+  $("#modePill").textContent = "Mode: " + (mode==="student" ? "Student" : (mode==="supervisor" ? "Supervisor" : "Templates"));
+  if(mode==="supervisor"){
+    $("#studentBoard").classList.add("hidden");
+    $("#supervisorBoard").classList.remove("hidden");
+    renderDashboard();
+    return;
+  }
+  $("#supervisorBoard").classList.add("hidden");
+  $("#studentBoard").classList.remove("hidden");
+
+  const st = studentState[studentName] || blankStudent();
+  $("#startDate").value = st.project.start || "";
+  $("#endDate").value = st.project.end || "";
+  renderKPIs(st);
+  renderTasks(st);
+}
+
+/* ---- Export / Import ---- */
+function downloadJSON(obj, filename){
+  const blob = new Blob([JSON.stringify(obj,null,2)], {type:"application/json"});
+  const a=document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 300);
+}
+
+function exportStudent(){
+  const st = studentState[studentName] || blankStudent();
+  st.updatedAt = new Date().toISOString();
+  const fn = `scientific-evolution_${studentName}_${todayISO()}.json`;
+  downloadJSON(st, fn);
+}
+
+function importStudentFile(file){
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const obj = JSON.parse(reader.result);
+      if(!obj || !obj.student || !Array.isArray(obj.tasks)) throw new Error("Invalid JSON structure.");
+      studentName = obj.student;
+      $("#studentSelect").value = studentName;
+      studentState[studentName]=obj;
+      saveStudentToLocal(obj);
+      renderAll();
+      toast("Imported JSON for "+obj.student);
+    }catch(e){
+      alert("Could not import JSON: "+e.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function importMany(files){
+  const list = Array.from(files||[]);
+  if(!list.length) return;
+  let pending = list.length;
+
+  list.forEach(file=>{
+    const r = new FileReader();
+    r.onload = ()=>{
+      try{
+        const obj = JSON.parse(r.result);
+        if(!obj || !obj.student || !Array.isArray(obj.tasks)) throw new Error("Invalid JSON structure.");
+        // keep latest by updatedAt
+        const cur = dashboard[obj.student];
+        if(!cur || (cur.updatedAt||"") < (obj.updatedAt||"")) dashboard[obj.student] = obj;
+      }catch(e){
+        // ignore bad ones but show once
+        console.warn("Skipped file", file.name, e);
+      }finally{
+        pending--;
+        if(pending===0){
+          toast("Imported "+list.length+" file(s) into dashboard");
+          renderAll();
+        }
+      }
+    };
+    r.readAsText(file);
+  });
+}
+
+function exportDashboard(){
+  const payload = {
+    schema:"scientific-evolution-dashboard@1",
+    exportedAt:new Date().toISOString(),
+    students:Object.values(dashboard)
+  };
+  downloadJSON(payload, `scientific-evolution_dashboard_${todayISO()}.json`);
+}
+
+/* ---- Template operations ---- */
+function saveTemplateFromEditor(){
+  try{
+    const obj = JSON.parse($("#templateEditor").value);
+    if(!obj || !obj.id || !obj.name || !Array.isArray(obj.tasks)) throw new Error("Template needs id, name, and tasks[].");
+    // normalize tasks
+    obj.tasks = obj.tasks.map(t=>({
+      id: t.id || uid(),
+      title: t.title || "Untitled task",
+      due: t.due || "",
+      status: (t.status==="todo"||t.status==="doing"||t.status==="done") ? t.status : "todo",
+      notes: t.notes || "",
+      evidence: t.evidence || ""
+    }));
+    const idx = templates.findIndex(t=>t.id===obj.id);
+    if(idx>=0) templates[idx]=obj; else templates.push(obj);
+    saveStoredTemplates(templates);
+    populateSelects();
+    toast("Template saved");
+  }catch(e){
+    alert("Could not save template: "+e.message);
+  }
+}
+
+function duplicateSelectedTemplate(){
+  const tpl = templates.find(t=>t.id===currentTemplateId);
+  if(!tpl) return;
+  const copy = deepCopy(tpl);
+  copy.id = "tpl_"+uid();
+  copy.name = copy.name + " (copy)";
+  templates.push(copy);
+  saveStoredTemplates(templates);
+  currentTemplateId = copy.id;
+  populateSelects();
+  toast("Template duplicated");
+}
+
+function deleteSelectedTemplate(){
+  if(templates.length<=1) return alert("You need at least one template.");
+  const idx = templates.findIndex(t=>t.id===currentTemplateId);
+  if(idx<0) return;
+  const name = templates[idx].name;
+  templates.splice(idx,1);
+  saveStoredTemplates(templates);
+  currentTemplateId = templates[0].id;
+  populateSelects();
+  toast("Deleted template: "+name);
+}
+
+/* ---- Student operations ---- */
+function loadTemplateForStudent(){
+  const tpl = templates.find(t=>t.id===currentTemplateId);
+  if(!tpl) return;
+  const st = blankStudent();
+  st.student = studentName;
+  st.project.name = tpl.name;
+  st.project.templateId = tpl.id;
+  st.project.start = $("#startDate").value || "2026-02-04";
+  st.project.end = $("#endDate").value || "2026-02-28";
+  st.tasks = deepCopy(tpl.tasks);
+  studentState[studentName]=st;
+  saveStudentToLocal(st);
+  toast("Loaded template for "+studentName);
+  renderAll();
+}
+
+function saveDates(){
+  const st = studentState[studentName] || blankStudent();
+  st.project.start = $("#startDate").value || "";
+  st.project.end = $("#endDate").value || "";
+  studentState[studentName]=st;
+  saveStudentToLocal(st);
+  toast("Saved locally");
+  renderAll();
+}
+
+function resetStudent(){
+  if(!confirm("Reset this student's board? This only affects your local copy.")) return;
+  localStorage.removeItem("se_student_"+studentName);
+  studentState[studentName]=blankStudent();
+  toast("Reset local board for "+studentName);
+  renderAll();
+}
+
+/* ---- Tabs ---- */
+function switchTab(tab){
+  $$("#tabs .tab").forEach(t=>t.classList.toggle("active", t.dataset.tab===tab));
+  $("#tab-student").classList.toggle("hidden", tab!=="student");
+  $("#tab-supervisor").classList.toggle("hidden", tab!=="supervisor");
+  $("#tab-templates").classList.toggle("hidden", tab!=="templates");
+  $("#tab-help").classList.toggle("hidden", tab!=="help");
+
+  mode = (tab==="supervisor") ? "supervisor" : "student";
+  if(tab==="templates") mode="templates";
+  $("#modePill").textContent = "Mode: " + (tab[0].toUpperCase()+tab.slice(1));
+  // show right board
+  if(mode==="supervisor"){
+    $("#studentBoard").classList.add("hidden");
+    $("#supervisorBoard").classList.remove("hidden");
+  }else{
+    $("#supervisorBoard").classList.add("hidden");
+    $("#studentBoard").classList.remove("hidden");
+  }
+  renderAll();
+}
+
+/* ---- Toast ---- */
+let toastTimer=null;
+function toast(msg){
+  const el = document.createElement("div");
+  el.style.position="fixed";
+  el.style.left="50%";
+  el.style.bottom="18px";
+  el.style.transform="translateX(-50%)";
+  el.style.background="rgba(17,26,46,.95)";
+  el.style.border="1px solid rgba(255,255,255,.12)";
+  el.style.padding="10px 12px";
+  el.style.borderRadius="999px";
+  el.style.boxShadow="0 12px 30px rgba(0,0,0,.45)";
+  el.style.color="var(--text)";
+  el.style.fontSize="12px";
+  el.textContent=msg;
+  document.body.appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=> el.remove(), 1800);
+}
+
+/* ---- Escaping ---- */
+function escapeHtml(s){ return (s??"").replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));}
+function escapeAttr(s){ return (s??"").replace(/"/g,"&quot;");}
+
+/* ---- Wire events ---- */
+function wire(){
+  // tabs
+  $$("#tabs .tab").forEach(t=> t.addEventListener("click", ()=> switchTab(t.dataset.tab)));
+
+  // selects
+  $("#studentSelect").addEventListener("change", ()=>{
+    studentName = $("#studentSelect").value;
+    // load local if exists
+    const st = loadStudentFromLocal(studentName);
+    studentState[studentName] = st || blankStudent();
+    renderAll();
+  });
+
+  $("#templateSelect").addEventListener("change", ()=>{
+    currentTemplateId = $("#templateSelect").value;
+    syncTemplateEditor();
+  });
+
+  $("#startDate").addEventListener("change", saveDates);
+  $("#endDate").addEventListener("change", saveDates);
+
+  // buttons
+  $("#btnLoadTemplate").addEventListener("click", loadTemplateForStudent);
+  $("#btnSaveLocal").addEventListener("click", saveDates);
+  $("#btnExport").addEventListener("click", exportStudent);
+
+  $("#btnImportOne").addEventListener("click", ()=> $("#fileImportOne").click());
+  $("#fileImportOne").addEventListener("change", (e)=>{
+    const f=e.target.files && e.target.files[0];
+    if(f) importStudentFile(f);
+    e.target.value="";
+  });
+
+  $("#btnResetStudent").addEventListener("click", resetStudent);
+
+  $("#btnAddTask").addEventListener("click", addTask);
+  $("#btnSort").addEventListener("click", sortTasksByDue);
+
+  $("#filterStatus").addEventListener("change", renderAll);
+  $("#searchBox").addEventListener("input", renderAll);
+
+  // supervisor import/export
+  $("#btnImportMany").addEventListener("click", ()=> $("#fileImportMany").click());
+  $("#fileImportMany").addEventListener("change", (e)=>{
+    importMany(e.target.files);
+    e.target.value="";
+  });
+  $("#btnClearDash").addEventListener("click", ()=>{
+    dashboard = {};
+    toast("Dashboard cleared");
+    renderAll();
+  });
+  $("#btnExportDash").addEventListener("click", exportDashboard);
+
+  // templates
+  $("#btnSaveTemplate").addEventListener("click", saveTemplateFromEditor);
+  $("#btnRevertTemplate").addEventListener("click", syncTemplateEditor);
+  $("#btnDuplicateTemplate").addEventListener("click", duplicateSelectedTemplate);
+  $("#btnDeleteTemplate").addEventListener("click", deleteSelectedTemplate);
+}
+
+/* ---- Boot ---- */
+function boot(){
+  // preload student local states
+  DEFAULT_STUDENTS.forEach(n=>{
+    const st = loadStudentFromLocal(n);
+    if(st) studentState[n]=st;
+  });
+  // default board
+  if(!studentState[studentName]) studentState[studentName]=blankStudent();
+
+  populateSelects();
+  setNowPill();
+
+  // set default dates (if empty)
+  $("#startDate").value = "2026-02-04";
+  $("#endDate").value = "2026-02-28";
+
+  wire();
+  renderAll();
+}
+boot();
+</script>
+</body>
+</html>
